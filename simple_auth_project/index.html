@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Auth Demo</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    @media (min-width: 768px) {
+      .container {
+        grid-template-columns: 1fr 1fr;
+      }
+      .users-card {
+        grid-column: span 2;
+      }
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+    h2 {
+      margin-top: 0;
+      color: #3b82f6;
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: #3b82f6;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    .message {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 15px;
+      display: none;
+    }
+    .message.error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      display: block;
+    }
+    .message.success {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #86efac;
+      display: block;
+    }
+    .user-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .user-item {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    .user-item:last-child {
+      border-bottom: none;
+    }
+    .user-name {
+      font-weight: 600;
+    }
+    .user-username {
+      color: #64748b;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div style="text-align: center; margin-bottom: 40px;">
+    <h1 style="margin: 0 0 10px 0; color: #1e293b;">Simple Login Database Demo</h1>
+    <p style="margin: 0; color: #64748b;">A simple demo of writing and reading login accounts from users.json</p>
+  </div>
+
+  <div class="container">
+    
+    <!-- 1. Login Card -->
+    <div class="card">
+      <h2>Sign In</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUsername" required placeholder="e.g. admin">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required placeholder="e.g. password123">
+        </div>
+        <button type="submit">Log In</button>
+      </form>
+      <div id="loginMessage" class="message"></div>
+    </div>
+
+    <!-- 2. Register Card -->
+    <div class="card">
+      <h2>Register New Account</h2>
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" required placeholder="e.g. John Doe">
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" required placeholder="e.g. johndoe">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" required placeholder="e.g. secure123">
+        </div>
+        <button type="submit">Create Account</button>
+      </form>
+      <div id="registerMessage" class="message"></div>
+    </div>
+
+    <!-- 3. Registered Users List Card -->
+    <div class="card users-card">
+      <h2>Registered Accounts in Database (users.json)</h2>
+      <div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+        <ul id="userList" class="user-list">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:4000/api';
+
+    // 1. Fetch and render user list
+    async function fetchUsers() {
+      try {
+        const res = await fetch(`${API_URL}/users`);
+        if (res.ok) {
+          const users = await res.json();
+          const list = document.getElementById('userList');
+          list.innerHTML = '';
+          
+          if (users.length === 0) {
+            list.innerHTML = '<li class="user-item">No accounts registered yet.</li>';
+            return;
+          }
+
+          users.forEach(u => {
+            list.innerHTML += `
+              <li class="user-item">
+                <span class="user-name">${u.name}</span>
+                <span class="user-username">@${u.username}</span>
+              </li>
+            `;
+          });
+        }
+      } catch (err) {
+        console.error('Failed to load user list:', err);
+      }
+    }
+
+    // 2. Handle Login Submit
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value;
+      const pass = document.getElementById('loginPassword').value;
+      const msgDiv = document.getElementById('loginMessage');
+      
+      msgDiv.className = 'message';
+      msgDiv.style.display = 'none';
+
+      try {
+        const res = await fetch(`${API_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password: pass })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+          msgDiv.className = 'message success';
+          msgDiv.innerText = `Access Granted! Welcome back, ${data.name}.`;
+        } else {
+          msgDiv.className = 'message error';
+          msgDiv.innerText = data.error || 'Failed to login.';
+        }
+      } catch (err) {
+        msgDiv.className = 'message error';
+        msgDiv.innerText = 'Cannot connect to authentication server.';
+      }
+    });
+
+    // 3. Handle Registration Submit
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value;
+      const username = document.getElementById('regUsername').value;
+      const pass = document.getElementById('regPassword').value;
+      const msgDiv = document.getElementById('registerMessage');
+      
+      msgDiv.className = 'message';
+      msgDiv.style.display = 'none';
+
+      try {
+        const res = await fetch(`${API_URL}/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, username, password: pass })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+          msgDiv.className = 'message success';
+          msgDiv.innerText = 'Account successfully registered and saved to users.json!';
+          document.getElementById('registerForm').reset();
+          // Refresh lists
+          fetchUsers();
+        } else {
+          msgDiv.className = 'message error';
+          msgDiv.innerText = data.error || 'Registration failed.';
+        }
+      } catch (err) {
+        msgDiv.className = 'message error';
+        msgDiv.innerText = 'Cannot connect to registration server.';
+      }
+    });
+
+    // Run on startup
+    fetchUsers();
+  </script>
+</body>
+</html>

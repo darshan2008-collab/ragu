@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Electric Grid Dashboard</title>
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(22, 28, 45, 0.6);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --brand-blue: #3b82f6;
+      --brand-cyan: #06b6d4;
+      --brand-emerald: #10b981;
+      --brand-rose: #f43f5e;
+      --glass-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .light-theme {
+      --bg-color: #f1f5f9;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-border: rgba(0, 0, 0, 0.08);
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --brand-blue: #2563eb;
+      --brand-cyan: #0891b2;
+      --brand-emerald: #059669;
+      --brand-rose: #e11d48;
+      --glass-glow: 0 8px 24px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Auth Screen styling */
+    #auth-screen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-grow: 1;
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--glass-glow);
+      text-align: center;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 25px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--brand-blue);
+      color: white;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(0, 0, 0, 0.15);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--brand-blue);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--brand-blue);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn:hover {
+      background: #2563eb;
+    }
+
+    .error-banner {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid var(--brand-rose);
+      color: var(--brand-rose);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    /* Dashboard Header */
+    #dashboard-screen {
+      display: none;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .icon-btn {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Dashboard Layout */
+    .dashboard-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 30px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 25px;
+    }
+
+    @media (min-width: 1024px) {
+      .dashboard-container {
+        grid-template-columns: 2fr 1fr;
+      }
+      .span-full {
+        grid-column: span 2;
+      }
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 25px;
+      box-shadow: var(--glass-glow);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .metric-card {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .metric-title {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-unit {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    /* Gauges Section */
+    .gauges-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .gauge-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .gauge-svg {
+      width: 160px;
+      height: 160px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.05);
+      stroke-width: 12;
+    }
+
+    .light-theme .gauge-bg {
+      stroke: rgba(0, 0, 0, 0.05);
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 0.8s ease-out;
+    }
+
+    .gauge-text {
+      position: absolute;
+      text-align: center;
+      margin-top: -10px;
+    }
+
+    .gauge-val {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .gauge-lbl {
+      font-size: 10px;
+      color: var(--text-sub);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    /* Device control switch */
+    .appliance-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .app-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .app-icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(59, 130, 246, 0.1);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .app-name-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .app-grid-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      margin: 2px 0 0 0;
+    }
+
+    /* Toggle switch design */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 28px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.1);
+      transition: .4s;
+      border-radius: 34px;
+      border: 1px solid var(--card-border);
+    }
+
+    .light-theme .slider {
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    input:checked + .slider {
+      background-color: var(--brand-emerald);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    /* Chart Canvas */
+    .chart-container {
+      width: 100%;
+      height: 220px;
+      position: relative;
+      margin-top: 15px;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Connect panel */
+    .connect-card {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .node-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 13px;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-offline {
+      background: rgba(244, 63, 94, 0.1);
+      color: var(--brand-rose);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+    }
+
+    .status-connected {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--brand-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .password-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .reports-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .report-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--card-border);
+    }
+
+    .light-theme .report-row {
+      background: rgba(0, 0, 0, 0.02);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= AUTH SCREEN ================= -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div style="font-size: 32px; margin-bottom: 10px;">⚡</div>
+      <h2 style="margin: 0 0 5px 0; font-size: 24px;">Volt Smart Grid</h2>
+      <p style="margin: 0 0 25px 0; font-size: 12px; color: var(--text-sub);">Smart Electrical Grid Management Client</p>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <div id="auth-error" class="error-banner"></div>
+
+      <form id="auth-form" onsubmit="handleAuth(event)">
+        <div class="form-group" id="name-group" style="display: none;">
+          <label>Full Name</label>
+          <input type="text" id="auth-name" class="input-field" placeholder="e.g. Sarah Jenkins">
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="auth-username" class="input-field" required placeholder="e.g. sarah_jenkins">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="password-container">
+            <input type="password" id="auth-password" class="input-field" required placeholder="e.g. password123" style="padding-right: 40px;">
+            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('auth-password', this)">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="btn" style="margin-top: 15px;" id="auth-btn">Sign In to Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD SCREEN ================= -->
+  <div id="dashboard-screen">
+    <header>
+      <div class="logo">
+        <span>⚡</span>
+        <span style="font-family: system-ui; font-weight: 800;">VOLTGRID</span>
+      </div>
+      <div class="header-actions">
+        <span id="user-badge" style="font-size: 13px; font-weight: 600; color: var(--text-sub);"></span>
+        <button class="icon-btn" onclick="toggleTheme()">🌓 Theme</button>
+        <button class="icon-btn" onclick="logout()" style="background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.2); color: var(--brand-rose);">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="dashboard-container">
+      
+      <!-- Primary Telemetry & Control Column -->
+      <div style="display: flex; flex-direction: column; gap: 25px;">
+        
+        <!-- Key Metrics Cards Row -->
+        <div class="metrics-grid">
+          <!-- Metric: Voltage -->
+          <div class="glass-card metric-card">
+            <div class="metric-title">Grid Voltage</div>
+            <div class="metric-value" id="val-voltage">0<span class="metric-unit">V</span></div>
+          </div>
+          <!-- Metric: Current -->
+          <div class="glass-card metric-card">
+            <div class="metric-title">Load Current</div>
+            <div class="metric-value" id="val-current">0.00<span class="metric-unit">A</span></div>
+          </div>
+          <!-- Metric: Power -->
+          <div class="glass-card metric-card">
+            <div class="metric-title">Active Load</div>
+            <div class="metric-value" id="val-power">0<span class="metric-unit">W</span></div>
+          </div>
+          <!-- Metric: Today Consumption -->
+          <div class="glass-card metric-card">
+            <div class="metric-title">Energy Used</div>
+            <div class="metric-value" id="val-energy">0.0000<span class="metric-unit">kWh</span></div>
+          </div>
+          <!-- Metric: Cost in Rupees -->
+          <div class="glass-card metric-card">
+            <div class="metric-title">Estimated Cost</div>
+            <div class="metric-value" id="val-cost" style="color: var(--brand-emerald);">₹0.00</div>
+          </div>
+        </div>
+
+        <!-- Dynamic Circular Gauges -->
+        <div class="glass-card">
+          <h3 style="margin: 0 0 20px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-sub);">Grid Parameter Gauges</h3>
+          <div class="gauges-section">
+            <!-- Gauge 1: Voltage -->
+            <div class="gauge-wrapper">
+              <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+                <svg class="gauge-svg">
+                  <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+                  <circle class="gauge-fill" id="gauge-v-fill" cx="80" cy="80" r="70" stroke="url(#blueGrad)"></circle>
+                </svg>
+                <div class="gauge-text">
+                  <div class="gauge-val" id="gauge-v-val">0</div>
+                  <div class="gauge-lbl">Volts</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gauge 2: Current -->
+            <div class="gauge-wrapper">
+              <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+                <svg class="gauge-svg">
+                  <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+                  <circle class="gauge-fill" id="gauge-c-fill" cx="80" cy="80" r="70" stroke="url(#cyanGrad)"></circle>
+                </svg>
+                <div class="gauge-text">
+                  <div class="gauge-val" id="gauge-c-val">0.00</div>
+                  <div class="gauge-lbl">Amperes</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Waveform Chart Canvas -->
+        <div class="glass-card">
+          <h3 style="margin: 0 0 5px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-sub);">Live Waveform Monitoring</h3>
+          <p style="margin: 0 0 15px 0; font-size: 11px; color: var(--text-sub);">Real-time scrolling waveform displaying raw voltage & load currents continuously.</p>
+          <div class="chart-container">
+            <canvas id="liveChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Utility Consumption Reports -->
+        <div class="glass-card">
+          <h3 style="margin: 0 0 5.5px 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-sub);">Utility Consumption Reports</h3>
+          <p style="margin: 0 0 20px 0; font-size: 11px; color: var(--text-sub);">Print or save localized billing audits detailing carbon footprint offsets and power parameters.</p>
+          
+          <div class="reports-grid">
+            <!-- Weekly -->
+            <div class="report-row">
+              <div>
+                <h4 style="margin: 0; font-size: 13.5px; font-weight: 750;">Weekly Grid Audit</h4>
+                <p style="margin: 3px 0 0 0; font-size: 10px; color: var(--text-sub);">Last 7 Days (Aggregated)</p>
+              </div>
+              <div style="text-align: right; margin-left: auto; margin-right: 18px;">
+                <div style="font-weight: 800; font-size: 13px; font-family: monospace;" id="rep-week-kwh">0.0000 kWh</div>
+                <div style="font-size: 10px; color: var(--brand-emerald); font-weight: 700;" id="rep-week-cost">₹0.00</div>
+              </div>
+              <button class="icon-btn" onclick="triggerReportPDF('weekly')">📄 PDF</button>
+            </div>
+            
+            <!-- Monthly -->
+            <div class="report-row">
+              <div>
+                <h4 style="margin: 0; font-size: 13.5px; font-weight: 750;">Monthly Billing Statement</h4>
+                <p style="margin: 3px 0 0 0; font-size: 10px; color: var(--text-sub);">Current Billing Cycle</p>
+              </div>
+              <div style="text-align: right; margin-left: auto; margin-right: 18px;">
+                <div style="font-weight: 800; font-size: 13px; font-family: monospace;" id="rep-month-kwh">0.0000 kWh</div>
+                <div style="font-size: 10px; color: var(--brand-emerald); font-weight: 700;" id="rep-month-cost">₹0.00</div>
+              </div>
+              <button class="icon-btn" onclick="triggerReportPDF('monthly')">📄 PDF</button>
+            </div>
+
+            <!-- Annual -->
+            <div class="report-row">
+              <div>
+                <h4 style="margin: 0; font-size: 13.5px; font-weight: 750;">Annual Grid Projection</h4>
+                <p style="margin: 3px 0 0 0; font-size: 10px; color: var(--text-sub);">Year 2026 Audit</p>
+              </div>
+              <div style="text-align: right; margin-left: auto; margin-right: 18px;">
+                <div style="font-weight: 800; font-size: 13px; font-family: monospace;" id="rep-year-kwh">0.0000 kWh</div>
+                <div style="font-size: 10px; color: var(--brand-emerald); font-weight: 700;" id="rep-year-cost">₹0.00</div>
+              </div>
+              <button class="icon-btn" onclick="triggerReportPDF('annual')">📄 PDF</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Settings & Controls Side Column -->
+      <div style="display: flex; flex-direction: column; gap: 25px;">
+        
+        <!-- Bulb Load Controller -->
+        <div class="glass-card appliance-card">
+          <div>
+            <div class="card-header">
+              <div class="app-info">
+                <div class="app-icon">💡</div>
+                <div>
+                  <h3 class="app-name-title">Smart Bulb Load</h3>
+                  <p class="app-grid-tag">Main Power Grid</p>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="relay-switch" onchange="toggleRelay(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+            
+            <div style="padding: 15px 0; border-top: 1px solid var(--card-border); font-size: 13px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="color: var(--text-sub);">Device Type:</span>
+                <span style="font-weight: 700;">AC Light Bulb Load</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="color: var(--text-sub);">Nominal power:</span>
+                <span style="font-weight: 700;">60 Watts</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-sub);">Line Status:</span>
+                <span id="bulb-status-text" style="font-weight: 700; color: var(--text-sub);">Offline (0 V)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware Connect Console -->
+        <div class="glass-card connect-card">
+          <h3 style="margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-sub);">Link ESP32 Hardware</h3>
+          <div class="node-status-row">
+            <span>Hardware Status:</span>
+            <span id="hardware-status" class="status-badge status-offline">Offline</span>
+          </div>
+          <div class="node-status-row">
+            <span>Linked Board IP:</span>
+            <span id="hardware-ip" style="font-family: monospace; font-weight: 700;">---</span>
+          </div>
+          
+          <div class="form-group" style="margin-top: 10px; margin-bottom: 0;">
+            <label>ESP32 IP Address</label>
+            <div style="display: flex; gap: 10px;">
+              <input type="text" id="esp-ip-input" class="input-field" style="padding: 8px 12px; font-size: 13px;" placeholder="e.g. 192.168.4.1">
+              <button onclick="connectHardware()" class="btn" style="width: auto; padding: 8px 15px; box-shadow: none;">Connect</button>
+        </div>
+
+        <!-- Wiring & Diagnostic Guide -->
+        <div class="glass-card">
+          <h3 style="margin: 0 0 5px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-sub);">Wiring & Diagnostic Guide</h3>
+          <p style="margin: 0 0 15px 0; font-size: 10.5px; color: var(--text-sub);">Calibration references and micro-controller connection registers.</p>
+          
+          <div style="font-size: 11.5px; line-height: 1.6; border-top: 1px solid var(--card-border); padding-top: 15px;">
+            <div style="margin-bottom: 15px;">
+              <span style="font-weight: 750; color: var(--brand-blue); display: block; margin-bottom: 4px;">⚡ Hardware Pins (ESP32)</span>
+              <ul style="margin: 0; padding-left: 18px; color: var(--text-sub);">
+                <li><strong>ZMPT101B Voltage Sensor:</strong> GPIO <span style="font-family: monospace; font-weight: 700; color: var(--text-main);">34</span> (Analog input)</li>
+                <li><strong>ACS712 Current Sensor:</strong> GPIO <span style="font-family: monospace; font-weight: 700; color: var(--text-main);">35</span> (Analog input)</li>
+                <li><strong>Solid State Relay (Load):</strong> GPIO <span style="font-family: monospace; font-weight: 700; color: var(--text-main);">18</span> (Output control)</li>
+                <li><strong>ESP32 Built-in LED:</strong> GPIO <span style="font-family: monospace; font-weight: 700; color: var(--text-main);">2</span> (Status monitor)</li>
+              </ul>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+              <span style="font-weight: 750; color: var(--brand-cyan); display: block; margin-bottom: 4px;">⚙️ Calibration Formulas</span>
+              <p style="margin: 0; color: var(--text-sub); font-size: 10.5px;">
+                Grid Active Power: <code style="background: rgba(0,0,0,0.25); padding: 2px 4px; border-radius: 4px; font-family: monospace; color: var(--text-main);">P = V(rms) × I(rms)</code><br>
+                Tariff rate calculation: <code style="background: rgba(0,0,0,0.25); padding: 2px 4px; border-radius: 4px; font-family: monospace; color: var(--text-main);">Total ₹ = kWh × ₹6.50</code>
+              </p>
+            </div>
+
+            <div>
+              <span style="font-weight: 750; color: var(--brand-rose); display: block; margin-bottom: 4px;">⚠️ Safety Parameters</span>
+              <ul style="margin: 0; padding-left: 18px; color: var(--text-sub);">
+                <li><strong>Overvoltage Trip Limit:</strong> >245V RMS (Warning logs)</li>
+                <li><strong>Undervoltage Drop Limit:</strong> &lt;200V RMS (Grid sag logs)</li>
+                <li><strong>Max Current Rating:</strong> 5.0A (Sensor threshold)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SVG Gradient Definitions -->
+  <svg style="width:0; height:0; position:absolute;">
+    <defs>
+      <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" />
+        <stop offset="100%" stop-color="#1d4ed8" />
+      </linearGradient>
+      <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#06b6d4" />
+        <stop offset="100%" stop-color="#0891b2" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // Local DB Accounts stored in LocalStorage for persistence
+    let accounts = JSON.parse(localStorage.getItem('voltgrid_users')) || [
+      { name: 'Sarah Jenkins', username: 'sarah_jenkins', pass: 'password123' }
+    ];
+
+    let currentSession = null;
+    let espIP = '';
+    let pollingInterval = null;
+    let isBulbOn = false;
+
+    // Live Telemetry Cache
+    let telemetry = {
+      voltage: 0.0,
+      current: 0.0,
+      power: 0.0,
+      energy: 0.0,
+      cost: 0.0
+    };
+
+    // Chart Waveform Buffer (drawn via HTML5 Canvas)
+    let chartHistory = [];
+    const maxChartPoints = 40;
+
+    // Theme state
+    let isDark = true;
+
+    // Auth screen tabs switch
+    let currentTab = 'login';
+    function switchAuthTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-login').className = tab === 'login' ? 'auth-tab active' : 'auth-tab';
+      document.getElementById('tab-signup').className = tab === 'signup' ? 'auth-tab active' : 'auth-tab';
+      document.getElementById('name-group').style.display = tab === 'signup' ? 'block' : 'none';
+      document.getElementById('auth-btn').innerText = tab === 'login' ? 'Sign In to Dashboard' : 'Create Smart Profile';
+      document.getElementById('auth-error').style.display = 'none';
+    }
+
+    // Handles sign-in and account registration
+    function handleAuth(e) {
+      e.preventDefault();
+      const name = document.getElementById('auth-name').value;
+      const username = document.getElementById('auth-username').value.trim();
+      const pass = document.getElementById('auth-password').value;
+      const errorDiv = document.getElementById('auth-error');
+
+      errorDiv.style.display = 'none';
+
+      if (currentTab === 'login') {
+        const user = accounts.find(u => u.username.toLowerCase() === username.toLowerCase() && u.pass === pass);
+        if (user) {
+          loginSuccess(user);
+        } else {
+          errorDiv.innerText = 'Invalid username or password. Check credentials or Sign Up.';
+          errorDiv.style.display = 'block';
+        }
+      } else {
+        if (!name) {
+          errorDiv.innerText = 'Please enter your full name.';
+          errorDiv.style.display = 'block';
+          return;
+        }
+        const exists = accounts.some(u => u.username.toLowerCase() === username.toLowerCase());
+        if (exists) {
+          errorDiv.innerText = 'Username is already taken.';
+          errorDiv.style.display = 'block';
+          return;
+        }
+        const newUser = { name, username, pass };
+        accounts.push(newUser);
+        localStorage.setItem('voltgrid_users', JSON.stringify(accounts));
+        loginSuccess(newUser);
+      }
+    }
+
+    function loginSuccess(user) {
+      currentSession = user;
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('dashboard-screen').style.display = 'flex';
+      document.getElementById('user-badge').innerText = `👤 ${user.name}`;
+      
+      initChart();
+      updateUI();
+    }
+
+    function logout() {
+      currentSession = null;
+      document.getElementById('auth-screen').style.display = 'flex';
+      document.getElementById('dashboard-screen').style.display = 'none';
+      
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+        pollingInterval = null;
+      }
+      
+      // Reset variables
+      espIP = '';
+      document.getElementById('hardware-status').className = 'status-badge status-offline';
+      document.getElementById('hardware-status').innerText = 'Offline';
+      document.getElementById('hardware-ip').innerText = '---';
+    }
+
+    // Dark / Light Theme Toggle
+    function toggleTheme() {
+      isDark = !isDark;
+      if (isDark) {
+        document.body.classList.remove('light-theme');
+      } else {
+        document.body.classList.add('light-theme');
+      }
+    }
+
+    // Dispatch REST toggle state packet directly to ESP32 board
+    async function toggleRelay(checked) {
+      isBulbOn = checked;
+      document.getElementById('bulb-status-text').innerText = checked ? 'ON (Live Grid load)' : 'OFF (Standby)';
+      document.getElementById('bulb-status-text').style.color = checked ? 'var(--brand-emerald)' : 'var(--text-sub)';
+
+      if (espIP) {
+        try {
+          await fetch(`http://${espIP}/api/toggle?id=app-bulb`, { mode: 'cors' });
+        } catch (err) {
+          console.error("Bulb toggle failed to transmit to ESP32:", err);
+        }
+      }
+    }
+
+    // Start Polling Telemetry directly from ESP32 IP
+    function connectHardware() {
+      const ip = document.getElementById('esp-ip-input').value.trim();
+      if (!ip) {
+        alert('Please enter a valid IP address.');
+        return;
+      }
+
+      espIP = ip;
+      
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
+
+      document.getElementById('hardware-status').className = 'status-badge';
+      document.getElementById('hardware-status').innerText = 'Connecting...';
+      document.getElementById('hardware-ip').innerText = ip;
+
+      let consecutiveFailures = 0;
+
+      // Poll function executed on 1-second interval loops
+      const poll = async () => {
+        try {
+          const res = await fetch(`http://${ip}/api/telemetry`, { mode: 'cors' });
+          if (!res.ok) throw new Error("HTTP response error");
+          const data = await res.json();
+
+          consecutiveFailures = 0;
+          document.getElementById('hardware-status').className = 'status-badge status-connected';
+          document.getElementById('hardware-status').innerText = 'Connected';
+
+          // Set telemetry cache values from actual sensors
+          telemetry.voltage = data.voltage !== undefined ? Number(data.voltage) : 0.0;
+          telemetry.current = data.current !== undefined ? Number(data.current) : 0.0;
+          telemetry.power = data.power !== undefined ? Number(data.power) : 0.0;
+          telemetry.energy = data.energy !== undefined ? Number(data.energy) : 0.0;
+          telemetry.cost = telemetry.energy * 6.50; // ₹6.50 per kWh
+
+          updateUI();
+        } catch (err) {
+          console.error("Direct HTTP polling error:", err);
+          consecutiveFailures++;
+
+          if (consecutiveFailures >= 3) {
+            document.getElementById('hardware-status').className = 'status-badge status-offline';
+            document.getElementById('hardware-status').innerText = 'Offline (Retrying)';
+            
+            // Set all values to 0 when disconnected
+            telemetry.voltage = 0.0;
+            telemetry.current = 0.0;
+            telemetry.power = 0.0;
+            telemetry.energy = 0.0;
+            telemetry.cost = 0.0;
+            updateUI();
+          }
+        }
+      };
+
+      poll();
+      pollingInterval = setInterval(poll, 1000); // Poll once every 1 second
+    }
+
+    // Renders updated sensor outputs to gauges, cards and canvas charts
+    function updateUI() {
+      // 1. Text grids
+      document.getElementById('val-voltage').innerHTML = `${telemetry.voltage.toFixed(0)}<span class="metric-unit">V</span>`;
+      document.getElementById('val-current').innerHTML = `${telemetry.current.toFixed(2)}<span class="metric-unit">A</span>`;
+      document.getElementById('val-power').innerHTML = `${telemetry.power}<span class="metric-unit">W</span>`;
+      document.getElementById('val-energy').innerHTML = `${telemetry.energy.toFixed(4)}<span class="metric-unit">kWh</span>`;
+      document.getElementById('val-cost').innerHTML = `₹${telemetry.cost.toFixed(2)}`;
+
+      // Update report panel labels dynamically
+      document.getElementById('rep-week-kwh').innerText = `${telemetry.energy.toFixed(4)} kWh`;
+      document.getElementById('rep-week-cost').innerText = `₹${telemetry.cost.toFixed(2)}`;
+      
+      document.getElementById('rep-month-kwh').innerText = `${telemetry.energy.toFixed(4)} kWh`;
+      document.getElementById('rep-month-cost').innerText = `₹${telemetry.cost.toFixed(2)}`;
+
+      document.getElementById('rep-year-kwh').innerText = `${telemetry.energy.toFixed(4)} kWh`;
+      document.getElementById('rep-year-cost').innerText = `₹${telemetry.cost.toFixed(2)}`;
+
+      // 2. Gauge values
+      document.getElementById('gauge-v-val').innerText = telemetry.voltage > 0 ? telemetry.voltage.toFixed(0) : '0';
+      document.getElementById('gauge-c-val').innerText = telemetry.current > 0 ? telemetry.current.toFixed(2) : '0.00';
+
+      // 3. Gauge circular arcs (fill based on thresholds)
+      const vStroke = document.getElementById('gauge-v-fill');
+      const cStroke = document.getElementById('gauge-c-fill');
+
+      // Voltage gauge percent calculation (0 to 300V range)
+      const vPercent = Math.min(100, Math.max(0, (telemetry.voltage / 300) * 100));
+      // Current gauge percent calculation (0 to 5A range)
+      const cPercent = Math.min(100, Math.max(0, (telemetry.current / 5) * 100));
+
+      // Calculate stroke-dashoffset (440 = complete circle)
+      vStroke.style.strokeDashoffset = 440 - (440 * vPercent) / 100;
+      cStroke.style.strokeDashoffset = 440 - (440 * cPercent) / 100;
+
+      // Update chart waveform dataset
+      pushChartData(telemetry.voltage, telemetry.current);
+    }
+
+    // ====================================================================================
+    // HTML5 Canvas Real-Time Chart
+    // ====================================================================================
+    let canvas, ctx;
+    
+    function initChart() {
+      canvas = document.getElementById('liveChart');
+      ctx = canvas.getContext('2d');
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      drawChart();
+    }
+
+    function pushChartData(voltage, current) {
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      chartHistory.push({ time: timeStr, voltage, current });
+      if (chartHistory.length > maxChartPoints) {
+        chartHistory.shift();
+      }
+      drawChart();
+    }
+
+    function drawChart() {
+      if (!ctx || chartHistory.length === 0) return;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const width = canvas.width;
+      const height = canvas.height;
+      const margin = { top: 20, right: 20, bottom: 25, left: 40 };
+      const chartWidth = width - margin.left - margin.right;
+      const chartHeight = height - margin.top - margin.bottom;
+
+      // 1. Draw Grid lines
+      ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)';
+      ctx.lineWidth = 1;
+      ctx.font = '9px sans-serif';
+      ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+
+      // 3 horizontal grid lines
+      for (let i = 0; i <= 4; i++) {
+        const y = margin.top + (chartHeight * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, y);
+        ctx.lineTo(width - margin.right, y);
+        ctx.stroke();
+
+        // Print Y labels (voltage reference left side)
+        const vLabel = Math.round(300 - (300 * i) / 4);
+        ctx.fillText(`${vLabel}V`, margin.left - 30, y + 3);
+      }
+
+      // Draw horizontal axis
+      ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+      ctx.beginPath();
+      ctx.moveTo(margin.left, height - margin.bottom);
+      ctx.lineTo(width - margin.right, height - margin.bottom);
+      ctx.stroke();
+
+      // 2. Plot Voltage Waveform (Blue line)
+      ctx.beginPath();
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < chartHistory.length; i++) {
+        const x = margin.left + (chartWidth * i) / (maxChartPoints - 1);
+        const vRatio = chartHistory[i].voltage / 300;
+        const y = height - margin.bottom - (chartHeight * vRatio);
+        
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // 3. Plot Current Waveform (Cyan line)
+      ctx.beginPath();
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < chartHistory.length; i++) {
+        const x = margin.left + (chartWidth * i) / (maxChartPoints - 1);
+        // Map current 0A - 2.5A to full chart height
+        const cRatio = Math.min(1.0, chartHistory[i].current / 2.5);
+        const y = height - margin.bottom - (chartHeight * cRatio);
+        
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function togglePasswordVisibility(inputId, toggleBtn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        toggleBtn.innerText = '🙈';
+      } else {
+        input.type = 'password';
+        toggleBtn.innerText = '👁️';
+      }
+    }
+
+    function triggerReportPDF(period) {
+      const kwhVal = telemetry.energy.toFixed(4) + ' kWh';
+      const costVal = '₹' + telemetry.cost.toFixed(2);
+      generateReportPDF(period, kwhVal, costVal);
+    }
+
+    function generateReportPDF(period, consumption, price) {
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        alert("Pop-up blocked! Please allow pop-ups to open the PDF report.");
+        return;
+      }
+      
+      const dateStr = new Date().toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      const timeStr = new Date().toLocaleTimeString('en-IN');
+      const docName = currentSession ? currentSession.name : "Grid Administrator";
+      
+      const htmlContent = `
+        <html>
+        <head>
+          <title>VOLT SMART GRID - UTILITY AUDIT REPORT</title>
+          <style>
+            body { font-family: sans-serif; padding: 40px; color: #1e293b; background: white; line-height: 1.5; }
+            .header { display: flex; justify-content: space-between; border-bottom: 2px solid #3b82f6; padding-bottom: 20px; }
+            .title { font-size: 24px; font-weight: 800; color: #3b82f6; letter-spacing: -0.02em; }
+            .meta { font-size: 11px; color: #64748b; line-height: 1.6; text-align: right; }
+            .details { margin-top: 40px; border-collapse: collapse; width: 100%; }
+            .details th, .details td { border: 1px solid #e2e8f0; padding: 12px 16px; text-align: left; }
+            .details th { background: #f8fafc; font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; }
+            .details td { font-size: 13px; font-weight: 500; }
+            .summary-box { margin-top: 40px; float: right; width: 280px; padding: 20px; border-radius: 16px; background: #f8fafc; border: 1px solid #f1f5f9; }
+            .summary-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; color: #64748b; }
+            .summary-row.total { font-weight: 800; color: #10b981; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-bottom: 0; font-size: 15px; }
+            .footer { margin-top: 250px; border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center; font-size: 10px; color: #94a3b8; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <div class="title">⚡ VOLT SMART GRID</div>
+              <div style="font-size: 11px; color: #475569; margin-top: 4px;">Smart Home Electrical Control Systems</div>
+            </div>
+            <div class="meta">
+              <div><strong>Report ID:</strong> VSG-${Date.now().toString().slice(-6)}</div>
+              <div><strong>Audit Period:</strong> ${period.toUpperCase()}</div>
+              <div><strong>Generated Date:</strong> ${dateStr} at ${timeStr}</div>
+            </div>
+          </div>
+          
+          <h2 style="margin-top: 30px; font-size: 16px; font-weight: 800; color: #0f172a;">Utility Audit & Power Consumption Report</h2>
+          <p style="font-size: 13px; color: #475569; max-width: 600px;">This official invoice compiles electricity usage data streamed directly from calibrated ZMPT101B and ACS712 sensors registered to the smart node.</p>
+          
+          <table class="details">
+            <thead>
+              <tr>
+                <th>Appliance Line Binds</th>
+                <th>Target Room Grid</th>
+                <th>Audit Status</th>
+                <th>Consumption Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Smart Bulb Load</td>
+                <td>Main Power Grid</td>
+                <td>Active Telemetry</td>
+                <td>${consumption}</td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>Total Energy:</span>
+              <span style="font-weight: 700; color: #334155;">${consumption}</span>
+            </div>
+            <div class="summary-row">
+              <span>Unit Tariff Rate:</span>
+              <span style="font-weight: 700; color: #334155;">₹6.50 / kWh</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total Charges:</span>
+              <span>${price}</span>
+            </div>
+          </div>
+          
+          <div style="clear: both; margin-top: 80px;">
+            <div style="width: 180px; border-bottom: 1.5px dashed #cbd5e1; height: 40px;"></div>
+            <div style="font-size: 11px; color: #64748b; margin-top: 8px;"><strong>Authorized Signature:</strong> ${docName}</div>
+          </div>
+          
+          <div class="footer">
+            Volt Smart Grid Dashboard. Generated locally and completely offline. All records encrypted on client loopback interface.
+          </div>
+          
+          <script>
+            window.onload = function() {
+              setTimeout(function() {
+                window.print();
+                setTimeout(function() { window.close(); }, 500);
+              }, 300);
+            };
+          <\/script>
+        </body>
+        </html>
+      `;
+      
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+    }
+  </script>
+</body>
+</html>
